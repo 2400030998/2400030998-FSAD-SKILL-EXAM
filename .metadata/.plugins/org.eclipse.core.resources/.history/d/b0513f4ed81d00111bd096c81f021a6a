@@ -1,0 +1,45 @@
+package com.klef.fsad.exam;
+
+import org.hibernate.Session;
+import org.hibernate.SessionFactory;
+import org.hibernate.Transaction;
+import org.hibernate.query.Query;
+import org.hibernate.cfg.Configuration;
+public class ClientDemo 
+{
+    public static void main(String[] args) 
+    {
+        SessionFactory sf = new Configuration().configure().buildSessionFactory();
+        Session session = sf.openSession();
+
+        Transaction tx = session.beginTransaction();
+
+        // Insert record
+        Ticket t = new Ticket();
+        t.setId(1);
+        t.setName("Rahul");
+        t.setDate("2026-03-12");
+        t.setStatus("Booked");
+
+        session.save(t);
+
+        tx.commit();
+
+        session.beginTransaction();
+
+        Query<?> q = session.createQuery("update Ticket set name=?1, status=?2 where id=?3");
+
+        q.setParameter(0, "Arjun");
+        q.setParameter(1, "Confirmed");
+        q.setParameter(2, 1);
+
+        int result = q.executeUpdate();
+
+        session.getTransaction().commit();
+
+        System.out.println("Updated Records = " + result);
+
+        session.close();
+        sf.close();
+    }
+}
